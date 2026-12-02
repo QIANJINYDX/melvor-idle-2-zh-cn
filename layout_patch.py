@@ -11,7 +11,7 @@ import struct
 
 def apply_layout(entries, replacements):
     manifests = [json.loads(Path(__file__).with_name(filename).read_text('utf-8'))
-                 for filename in ('layout_patches.json', 'layout_patches_26886380.json')]
+                 for filename in ('layout_patches.json', 'layout_patches_26886380.json', 'layout_patches_27079290.json')]
     candidates = {}
     for manifest in manifests:
         for name, spec in manifest.items():

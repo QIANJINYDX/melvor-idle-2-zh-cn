@@ -214,12 +214,13 @@ def install(game):
     if b'X-Melvor-ZH-Patch' in original['data']:
         raise ValueError('检测到补丁，但缺少有效安装记录。停止修改以保护备份。')
     replacements, stats = build_replacements(entries)
-    from font_patch import build_fonts
+    from font_patch import build_fonts, native_chinese_fonts
     fonts = build_fonts(entries)
     if fonts and not (Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts/msyh.ttc').is_file():
         raise ValueError('此系统缺少微软雅黑字体，请先通过 Windows 语言功能安装简体中文字体。')
     replacements.update(fonts)
     stats['fonts_adapted'] = len(fonts)
+    stats['native_chinese_fonts'] = native_chinese_fonts(entries)
     current_entries = catalog_entries(exe, include_resources=True) if source_exe == backup else {}
     if source_exe == backup and all(current_entries[k]['data'] == v for k, v in replacements.items()):
         return '汉化与中文字体适配已经安装。'
@@ -264,7 +265,8 @@ def install(game):
     finally:
         if os.path.exists(temp):
             os.unlink(temp)
-    return f'已安装汉化：{stats["entries"]} 条词条，修复 {stats["contexts_repaired"]} 条名称上下文，适配 {stats["fonts_adapted"]} 个字体资源。'
+    font_message = '保留游戏原生中文字体' if stats['native_chinese_fonts'] else f'适配 {stats["fonts_adapted"]} 个字体资源'
+    return f'已安装汉化：{stats["entries"]} 条词条，修复 {stats["contexts_repaired"]} 条名称上下文，{font_message}。'
 
 
 def restore(game):

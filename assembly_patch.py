@@ -14,6 +14,33 @@ GAME_DLL = 'GamesByMalcs.Melvor2.dll'
 TIME_DLL = 'SmartFormat.Extensions.Time.dll'
 
 
+def workqueue_base(game, name, current_hash):
+    """Accept only a hash-verified WorkQueue installation layered on this patch."""
+    game = Path(game).resolve()
+    manifest = game / 'workqueue-install.json'
+    if not manifest.exists():
+        return None
+    state = json.loads(manifest.read_text('utf-8'))
+    if state.get('status') != 'Installed':
+        return None
+    for entry in state.get('files', []):
+        if entry.get('relativePath', '').replace('\\', '/') != DATA_DIR + '/' + name:
+            continue
+        if entry.get('installedSha256', '').lower() != current_hash:
+            return None
+        backup_file = entry.get('backupFile')
+        if not backup_file:
+            return None
+        backup = (game / state['backupDirectory'] / backup_file).resolve()
+        if not backup.is_relative_to(game):
+            raise ValueError('工作队列备份路径异常。')
+        payload = backup.read_bytes()
+        if hashlib.sha256(payload).hexdigest() != entry.get('originalSha256', '').lower():
+            raise ValueError('工作队列原始程序集备份校验失败。')
+        return payload
+    return None
+
+
 def patch_time(data):
     # Install uses the verified original backup, restoring earlier Chinese units.
     return data
@@ -67,6 +94,7 @@ def install(game):
     manifest = root / 'melvor-zh-assemblies.json'
     previous = json.loads(manifest.read_text('utf-8')) if manifest.exists() else {}
     staged, state = {}, {}
+    keep_hooked = set()
     for name, transform in [(GAME_DLL, patch_game), (TIME_DLL, patch_time)]:
         target = root / name
         backup = root / (name + '.before-zh.bak')
@@ -74,16 +102,25 @@ def install(game):
         digest = hashlib.sha256(current).hexdigest()
         old = previous.get(name)
         source = current
+        queue_base = None
         if old:
             if digest not in (old['original'], old['patched'], old.get('previous')):
-                raise ValueError(f'{name} 已更新或被修改，停止安装。')
+                queue_base = workqueue_base(game, name, digest)
+                if queue_base is None or hashlib.sha256(queue_base).hexdigest() != old['patched']:
+                    raise ValueError(f'{name} 已更新或被修改，停止安装。')
             source = backup.read_bytes()
             if hashlib.sha256(source).hexdigest() != old['original']:
                 raise ValueError(f'{name} 备份校验失败。')
         elif backup.exists() and backup.read_bytes() != current:
             raise ValueError(f'{name} 已有不同版本备份。')
         patched = transform(source)
+        if queue_base is not None:
+            if patched != queue_base:
+                raise ValueError('汉化程序集需要更新，请先卸载工作队列插件，再安装汉化并重新安装插件。')
+            keep_hooked.add(name)
         state[name] = {'original': hashlib.sha256(source).hexdigest(), 'patched': hashlib.sha256(patched).hexdigest(), 'previous': digest}
+        if name in keep_hooked:
+            state[name]['previous'] = old['patched']
         staged[name] = (source, patched)
     for name, (source, _) in staged.items():
         backup = root / (name + '.before-zh.bak')
@@ -96,6 +133,8 @@ def install(game):
             raise ValueError(f'{name} 备份校验失败。')
     atomic_json(manifest, state)
     for name, (_, patched) in staged.items():
+        if name in keep_hooked:
+            continue
         ensure_closed()
         current_hash = hashlib.sha256((root / name).read_bytes()).hexdigest()
         if current_hash != state[name]['previous']:
@@ -132,6 +171,9 @@ def restore(game):
         raise ValueError('程序集备份记录损坏。')
     for name, hashes in state.items():
         current = (root / name).read_bytes()
+        digest = hashlib.sha256(current).hexdigest()
+        if workqueue_base(game, name, digest) is not None:
+            raise ValueError('工作队列插件仍在使用汉化程序集。请先卸载工作队列，再恢复原版汉化。')
         original = (root / (name + '.before-zh.bak')).read_bytes()
         if hashlib.sha256(current).hexdigest() not in (hashes['original'], hashes['patched'], hashes.get('previous')):
             raise ValueError(f'{name} 已发生变化，不能用旧备份覆盖。')

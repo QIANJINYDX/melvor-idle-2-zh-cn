@@ -6,5 +6,13 @@
       "data_GamesByMalcs.Melvor2_windows_x86_64/GamesByMalcs.Melvor2.dll": "ad27d7141953bb76927f9e74992d629106455c7c017f3d0138ac8268ccf9796c",
       "data_GamesByMalcs.Melvor2_windows_x86_64/SmartFormat.Extensions.Time.dll": "003e766c17348b3988dc825f59d515525d9a5996be6ddf7ad0336b1e9e8aa868"
     }
+  },
+  {
+    "steam_build": "27079290",
+    "files": {
+      "Melvor2.exe": "89c51b68517b79a0f88e90668fdac6cf5bc5d1764941688c08193e162ab0a4b6",
+      "data_GamesByMalcs.Melvor2_windows_x86_64/GamesByMalcs.Melvor2.dll": "271ed922ff06cf5e73aa2f974ecf3672f1fabff145bea1d595e128d9dcefdde6",
+      "data_GamesByMalcs.Melvor2_windows_x86_64/SmartFormat.Extensions.Time.dll": "0c3c1fb2f96ba6e26a7dd6857716a3d62f6c3091dfe33e7656c3e8869d01ed10"
+    }
   }
 ]

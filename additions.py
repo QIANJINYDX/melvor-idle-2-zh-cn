@@ -343,3 +343,17 @@ TRANSLATIONS.update({'Must be able to defeat a [color=#FFD16D]Combat Level 1[/co
  'Runecrafting Gear': '符文制造装备',
  'Beastcrafting Gear': '兽艺装备',
  'Herblore Gear': '草药学装备'})
+
+# Steam build 27079290.
+TRANSLATIONS.update({'{Value:+0.##%;-#.##%} Product Quantity for Category: {LocalContext.Category.DisplayName} in {LocalContext.Component.Entity.DisplayName}': '{LocalContext.Component.Entity.DisplayName}中{LocalContext.Category.DisplayName}类别的产物数量{Value:+0.##%;-#.##%}',
+ "Blacksmith's Tongs": '铁匠钳',
+ 'Dropped by the Bog Bloomer': '由沼泽花妖掉落',
+ 'Found inside the Hobgolbin Chest': '可在大哥布林宝箱中找到',
+ 'Found inside the Harvest Farm Chest': '可在丰收农场宝箱中找到',
+ 'Hunting Tools': '狩猎工具',
+ 'Hitting a weakspot deals (0.1 * Max Tree HP + 3) damage': '命中弱点造成（0.1 × 树木最大生命值 + 3）点伤害',
+ "Tracker's Band I": '追踪者指环 I',
+ "Tracker's Band II": '追踪者指环 II',
+ "Tracker's Band III": '追踪者指环 III',
+ "Tracker's Band IV": '追踪者指环 IV',
+ "Tracker's Band V": '追踪者指环 V'})

@@ -96,6 +96,19 @@ def weight_for(name):
     return 400
 
 
+def native_chinese_fonts(entries):
+    fonts = {name: value for name, value in entries.items() if name.endswith('.fontdata')}
+    required = {f'Default{locale}_{weight}.otf-' for locale in ('SC', 'TC')
+                for weight in ('Regular', 'Medium', 'Bold', 'Black')}
+    if not all(any(prefix in name for name in fonts) for prefix in required):
+        return False
+    latin = [entry for name, entry in fonts.items() if not any(prefix in name for prefix in required)]
+    return bool(latin) and all(b'res://Assets/Fonts/Default/Fallback/SC/' in decompress(entry['data'])
+                              for entry in latin)
+
+
 def build_fonts(entries):
+    if native_chinese_fonts(entries):
+        return {}  # Preserve the game's newly supplied Chinese families and weights.
     return {name: adapt_font(entry['data'], weight_for(name), 'Italic' in name)
             for name, entry in entries.items() if name.endswith('.fontdata')}
